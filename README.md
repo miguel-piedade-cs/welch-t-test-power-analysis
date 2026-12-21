@@ -1,4 +1,6 @@
-# Hypothesis Testing: Difference Between Means
+# welch-t-test-power-analysis
+
+**Hypothesis testing for the difference between means: Welch's t-test and Monte Carlo power analysis**
 
 🇧🇷 [Leia em português](README.pt-BR.md)
 
@@ -78,6 +80,8 @@ To reach the conventional 80% power with SD = 15, the study needs **between 50 a
 ## Getting started
 
 ```bash
+git clone https://github.com/miguel-piedade-cs/welch-t-test-power-analysis.git
+cd welch-t-test-power-analysis
 python -m venv .venv
 # Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
@@ -107,7 +111,7 @@ Random seeds are fixed, so results are reproducible and each command produces th
 ## Project structure
 
 ```
-.
+welch-t-test-power-analysis/
 ├── checkpoint5_diferenca_entre_medias.py   # test implementation, simulations and CLI
 ├── requirements.txt
 ├── resultados/                             # generated charts and CSV

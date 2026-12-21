@@ -1,4 +1,6 @@
-# Teste de Hipótese: Diferença entre Médias
+# welch-t-test-power-analysis
+
+**Teste de hipótese para a diferença entre médias: teste t de Welch e análise de poder por Monte Carlo**
 
 🇺🇸 [Read in English](README.md)
 
@@ -78,6 +80,8 @@ Para atingir o poder convencional de 80% com DP = 15, o estudo precisa de **50 a
 ## Como executar
 
 ```bash
+git clone https://github.com/miguel-piedade-cs/welch-t-test-power-analysis.git
+cd welch-t-test-power-analysis
 python -m venv .venv
 # Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
@@ -107,7 +111,7 @@ As sementes aleatórias são fixas, então os resultados são reproduzíveis e c
 ## Estrutura do projeto
 
 ```
-.
+welch-t-test-power-analysis/
 ├── checkpoint5_diferenca_entre_medias.py   # implementação do teste, simulações e CLI
 ├── requirements.txt
 ├── resultados/                             # gráficos e CSV gerados
