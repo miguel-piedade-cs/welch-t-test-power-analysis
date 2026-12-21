@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Windows
+desktop.ini
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+
+# Temporários
+.tmp_review/

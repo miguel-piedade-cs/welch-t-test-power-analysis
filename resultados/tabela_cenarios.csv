@@ -1,0 +1,6 @@
+Cenário,n/grupo,Efeito real,DP,Dif. observada,t,p-valor,d Cohen,Decisão
+"A) Efeito moderado, amostra média",50,-8.0,15.0,-12.24,-5.32,0.0,-1.06,Rejeita H0
+"B) Efeito moderado, amostra pequena",10,-8.0,15.0,-9.02,-1.69,0.1126,-0.76,Não rejeita H0
+C) Sem efeito real (H0 verdadeira),50,0.0,15.0,-2.53,-0.9,0.3695,-0.18,Não rejeita H0
+"D) Efeito pequeno, amostra grande",300,-3.0,15.0,-2.87,-2.27,0.0236,-0.19,Rejeita H0
+"E) Efeito moderado, dados muito dispersos",50,-8.0,30.0,-16.27,-2.76,0.0069,-0.55,Rejeita H0
