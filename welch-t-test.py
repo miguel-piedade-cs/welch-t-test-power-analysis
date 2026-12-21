@@ -16,9 +16,9 @@ Os dados são SINTÉTICOS (gerados por simulação), apenas para fins acadêmico
 Bibliotecas necessárias:  pip install -r requirements.txt
 
 Uso:
-    python checkpoint5_diferenca_entre_medias.py graficos   # gera só os gráficos (.png)
-    python checkpoint5_diferenca_entre_medias.py csv        # gera só a tabela de cenários (.csv)
-    python checkpoint5_diferenca_entre_medias.py            # gera tudo
+    python welch-t-test.py graficos   # gera só os gráficos (.png)
+    python welch-t-test.py csv        # gera só a tabela de cenários (.csv)
+    python welch-t-test.py            # gera tudo
     (opcional: --saida PASTA  -> padrão: resultados/)
 """
 

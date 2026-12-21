@@ -90,13 +90,13 @@ pip install -r requirements.txt
 Gerar só os gráficos (cenário base + análise de poder):
 
 ```bash
-python checkpoint5_diferenca_entre_medias.py graficos
+python welch-t-test.py graficos
 ```
 
 Gerar só a tabela de cenários (CSV):
 
 ```bash
-python checkpoint5_diferenca_entre_medias.py csv
+python welch-t-test.py csv
 ```
 
 Sem argumentos, o script gera tudo. Os arquivos vão para `resultados/` por padrão; use `--saida <pasta>` para mudar.
@@ -112,7 +112,7 @@ As sementes aleatórias são fixas, então os resultados são reproduzíveis e c
 
 ```
 welch-t-test-power-analysis/
-├── checkpoint5_diferenca_entre_medias.py   # implementação do teste, simulações e CLI
+├── welch-t-test.py                         # implementação do teste, simulações e CLI
 ├── requirements.txt
 ├── resultados/                             # gráficos e CSV gerados
 ├── README.md

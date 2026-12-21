@@ -90,13 +90,13 @@ pip install -r requirements.txt
 Generate the charts only (base scenario + power analysis):
 
 ```bash
-python checkpoint5_diferenca_entre_medias.py graficos
+python welch-t-test.py graficos
 ```
 
 Generate the scenario table (CSV) only:
 
 ```bash
-python checkpoint5_diferenca_entre_medias.py csv
+python welch-t-test.py csv
 ```
 
 Running without arguments generates everything. Files are saved to `resultados/` by default; use `--saida <folder>` to change it.
@@ -112,7 +112,7 @@ Random seeds are fixed, so results are reproducible and each command produces th
 
 ```
 welch-t-test-power-analysis/
-├── checkpoint5_diferenca_entre_medias.py   # test implementation, simulations and CLI
+├── welch-t-test.py                         # test implementation, simulations and CLI
 ├── requirements.txt
 ├── resultados/                             # generated charts and CSV
 ├── README.md
