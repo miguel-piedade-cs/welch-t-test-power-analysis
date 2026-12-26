@@ -44,9 +44,9 @@ A clinic wants to know whether a new drug reduces systolic blood pressure (mmHg)
 
 The observed difference (−12.24) is larger than the true effect (−8). That is ordinary sampling variability, not a bug.
 
-![Distribution of systolic pressure by group](resultados/grafico_1_distribuicao_grupos.png)
+![Distribution of systolic pressure by group](resultados/en/grafico_1_distribuicao_grupos.png)
 
-![t distribution under H0 with the rejection region](resultados/grafico_2_regiao_rejeicao.png)
+![t distribution under H0 with the rejection region](resultados/en/grafico_2_regiao_rejeicao.png)
 
 ### Scenario comparison
 
@@ -73,7 +73,7 @@ What each one shows:
 | −5 mmHg | 0.11 | 0.17 | 0.25 | 0.37 | 0.57 | 0.73 | 0.91 |
 | −8 mmHg | 0.21 | 0.38 | 0.53 | 0.73 | 0.91 | 0.98 | 1.00 |
 
-![Statistical power vs. sample size](resultados/grafico_3_poder_do_teste.png)
+![Statistical power vs. sample size](resultados/en/grafico_3_poder_do_teste.png)
 
 To reach the conventional 80% power with SD = 15, the study needs **between 50 and 80 patients per group for an 8 mmHg effect** (the curve crosses 80% at roughly 60) and between **120 and 200 per group for a 5 mmHg effect**. A 3 mmHg effect would need more than 200 per group.
 
@@ -101,9 +101,11 @@ python welch-t-test.py csv
 
 Running without arguments generates everything. Files are saved to `resultados/` by default; use `--saida <folder>` to change it.
 
+Charts are generated in both languages by default, in `resultados/en/` and `resultados/pt/`. To generate just one version, use `python welch-t-test.py graficos --lang en` or `--lang pt`. The CSV remains in its original location and language.
+
 | Command | Output |
 |---|---|
-| `graficos` | `grafico_1_distribuicao_grupos.png`, `grafico_2_regiao_rejeicao.png`, `grafico_3_poder_do_teste.png` |
+| `graficos` | Three PNG charts per language, in `resultados/en/` and `resultados/pt/` |
 | `csv` | `tabela_cenarios.csv` |
 
 Random seeds are fixed, so results are reproducible and each command produces the same numbers whether it runs alone or together with the other. Change `SEMENTE` in the script to see other samples.

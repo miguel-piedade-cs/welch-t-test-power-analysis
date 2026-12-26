@@ -44,9 +44,9 @@ Uma clínica quer saber se um novo medicamento reduz a pressão arterial sistól
 
 A diferença observada (−12,24) é maior que o efeito real (−8). Isso é variabilidade amostral comum, não um erro.
 
-![Distribuição da pressão sistólica por grupo](resultados/grafico_1_distribuicao_grupos.png)
+![Distribuição da pressão sistólica por grupo](resultados/pt/grafico_1_distribuicao_grupos.png)
 
-![Distribuição t sob H0 com a região de rejeição](resultados/grafico_2_regiao_rejeicao.png)
+![Distribuição t sob H0 com a região de rejeição](resultados/pt/grafico_2_regiao_rejeicao.png)
 
 ### Comparação de cenários
 
@@ -73,7 +73,7 @@ O que cada um mostra:
 | −5 mmHg | 0,11 | 0,17 | 0,25 | 0,37 | 0,57 | 0,73 | 0,91 |
 | −8 mmHg | 0,21 | 0,38 | 0,53 | 0,73 | 0,91 | 0,98 | 1,00 |
 
-![Poder do teste x tamanho da amostra](resultados/grafico_3_poder_do_teste.png)
+![Poder do teste x tamanho da amostra](resultados/pt/grafico_3_poder_do_teste.png)
 
 Para atingir o poder convencional de 80% com DP = 15, o estudo precisa de **50 a 80 pacientes por grupo para um efeito de 8 mmHg** (a curva cruza 80% por volta de 60) e de **120 a 200 por grupo para um efeito de 5 mmHg**. Um efeito de 3 mmHg exigiria mais de 200 por grupo.
 
@@ -101,9 +101,11 @@ python welch-t-test.py csv
 
 Sem argumentos, o script gera tudo. Os arquivos vão para `resultados/` por padrão; use `--saida <pasta>` para mudar.
 
+Por padrão, os gráficos são gerados nos dois idiomas, em `resultados/pt/` e `resultados/en/`. Para gerar apenas um idioma, use `python welch-t-test.py graficos --lang pt` ou `--lang en`. O CSV permanece no local e idioma originais.
+
 | Comando | Saída |
 |---|---|
-| `graficos` | `grafico_1_distribuicao_grupos.png`, `grafico_2_regiao_rejeicao.png`, `grafico_3_poder_do_teste.png` |
+| `graficos` | Três gráficos PNG por idioma, em `resultados/pt/` e `resultados/en/` |
 | `csv` | `tabela_cenarios.csv` |
 
 As sementes aleatórias são fixas, então os resultados são reproduzíveis e cada comando gera os mesmos números rodando sozinho ou junto com o outro. Mude `SEMENTE` no script para ver outras amostras.

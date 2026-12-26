@@ -20,6 +20,7 @@ Uso:
     python welch-t-test.py csv        # gera só a tabela de cenários (.csv)
     python welch-t-test.py            # gera tudo
     (opcional: --saida PASTA  -> padrão: resultados/)
+    (opcional: --lang pt|en|both -> padrão: ambos os idiomas)
 """
 
 import argparse
@@ -37,6 +38,43 @@ SEMENTE = 42
 ALPHA = 0.05  # nível de significância padrão
 rng = np.random.default_rng(SEMENTE)
 PASTA_SAIDA = Path("resultados")  # definida em main() pelo argumento --saida
+
+TEXTOS = {
+    "pt": {
+        "medicamento": "Medicamento",
+        "distribuicao_pressao": "Distribuição da pressão sistólica",
+        "pressao": "Pressão sistólica (mmHg)",
+        "pacientes": "Nº de pacientes",
+        "boxplot": "Boxplot por grupo",
+        "rejeicao": "Região de rejeição (alpha={alpha})",
+        "t_observado": "t observado = {t:.2f}",
+        "distribuicao_t": "Distribuição t de Student sob H0 (gl = {gl:.1f})",
+        "estatistica_t": "Estatística t",
+        "densidade": "Densidade",
+        "efeito": "Efeito = {ef:.0f} mmHg",
+        "poder_desejado": "Poder desejado (80%)",
+        "titulo_poder": "Poder do teste x tamanho da amostra por grupo (dp = 15)",
+        "tamanho_amostra": "Pacientes por grupo",
+        "poder": "Poder (prob. de detectar o efeito)",
+    },
+    "en": {
+        "medicamento": "Medication",
+        "distribuicao_pressao": "Distribution of systolic blood pressure",
+        "pressao": "Systolic blood pressure (mmHg)",
+        "pacientes": "Number of patients",
+        "boxplot": "Boxplot by group",
+        "rejeicao": "Rejection region (alpha={alpha})",
+        "t_observado": "Observed t = {t:.2f}",
+        "distribuicao_t": "Student's t distribution under H0 (df = {gl:.1f})",
+        "estatistica_t": "t statistic",
+        "densidade": "Density",
+        "efeito": "Effect = {ef:.0f} mmHg",
+        "poder_desejado": "Target power (80%)",
+        "titulo_poder": "Statistical power vs. sample size per group (SD = 15)",
+        "tamanho_amostra": "Patients per group",
+        "poder": "Power (prob. of detecting the effect)",
+    },
+}
 
 
 # ---------------------------------------------------------------------------
@@ -126,7 +164,7 @@ def imprimir_resultado(nome, r, alpha=ALPHA):
 # ---------------------------------------------------------------------------
 # 3) CENÁRIO BASE + GRÁFICOS
 # ---------------------------------------------------------------------------
-def cenario_base():
+def cenario_base(idiomas=("pt", "en")):
     print("=" * 70)
     print("CENÁRIO BASE: 50 pacientes por grupo, efeito real = -8 mmHg, dp = 15")
     print("=" * 70)
@@ -139,23 +177,33 @@ def cenario_base():
     print(f"\nConferência SciPy -> t = {t_sp:.3f} | p = {p_sp:.2e}")
     print("(devem ser iguais aos valores calculados manualmente)")
 
+    for idioma in idiomas:
+        plotar_cenario_base(med, plac, r, idioma)
+    return r
+
+
+def plotar_cenario_base(med, plac, r, idioma):
+    textos = TEXTOS[idioma]
+    pasta = PASTA_SAIDA / idioma
+    pasta.mkdir(parents=True, exist_ok=True)
+
     # Gráfico 1: distribuição dos dois grupos
     fig, eixos = plt.subplots(1, 2, figsize=(12, 4.5))
     eixos[0].hist(plac, bins=12, alpha=0.6, label="Placebo", color="#d9534f")
-    eixos[0].hist(med, bins=12, alpha=0.6, label="Medicamento", color="#337ab7")
+    eixos[0].hist(med, bins=12, alpha=0.6, label=textos["medicamento"], color="#337ab7")
     eixos[0].axvline(plac.mean(), color="#d9534f", ls="--")
     eixos[0].axvline(med.mean(), color="#337ab7", ls="--")
-    eixos[0].set_title("Distribuição da pressão sistólica")
-    eixos[0].set_xlabel("Pressão sistólica (mmHg)")
-    eixos[0].set_ylabel("Nº de pacientes")
+    eixos[0].set_title(textos["distribuicao_pressao"])
+    eixos[0].set_xlabel(textos["pressao"])
+    eixos[0].set_ylabel(textos["pacientes"])
     eixos[0].legend()
 
     eixos[1].boxplot([plac, med])
-    eixos[1].set_xticklabels(["Placebo", "Medicamento"])
-    eixos[1].set_title("Boxplot por grupo")
-    eixos[1].set_ylabel("Pressão sistólica (mmHg)")
+    eixos[1].set_xticks([1, 2], ["Placebo", textos["medicamento"]])
+    eixos[1].set_title(textos["boxplot"])
+    eixos[1].set_ylabel(textos["pressao"])
     plt.tight_layout()
-    plt.savefig(PASTA_SAIDA / "grafico_1_distribuicao_grupos.png", dpi=150)
+    plt.savefig(pasta / "grafico_1_distribuicao_grupos.png", dpi=150)
     plt.close()
 
     # Gráfico 2: distribuição t com região de rejeição
@@ -166,18 +214,16 @@ def cenario_base():
     plt.figure(figsize=(8, 4.5))
     plt.plot(x, y, color="black")
     plt.fill_between(x, y, where=(x <= -t_crit), color="#d9534f", alpha=0.5,
-                     label=f"Região de rejeição (alpha={ALPHA})")
+                     label=textos["rejeicao"].format(alpha=ALPHA))
     plt.fill_between(x, y, where=(x >= t_crit), color="#d9534f", alpha=0.5)
-    plt.axvline(t_obs, color="#337ab7", lw=2, label=f"t observado = {t_obs:.2f}")
-    plt.title(f"Distribuição t de Student sob H0 (gl = {gl:.1f})")
-    plt.xlabel("t")
-    plt.ylabel("Densidade")
+    plt.axvline(t_obs, color="#337ab7", lw=2, label=textos["t_observado"].format(t=t_obs))
+    plt.title(textos["distribuicao_t"].format(gl=gl))
+    plt.xlabel(textos["estatistica_t"])
+    plt.ylabel(textos["densidade"])
     plt.legend()
     plt.tight_layout()
-    plt.savefig(PASTA_SAIDA / "grafico_2_regiao_rejeicao.png", dpi=150)
+    plt.savefig(pasta / "grafico_2_regiao_rejeicao.png", dpi=150)
     plt.close()
-
-    return r
 
 
 # ---------------------------------------------------------------------------
@@ -242,7 +288,7 @@ def poder_do_teste(n, efeito, desvio=15.0, n_sim=2000, alpha=ALPHA, semente=SEME
     return rejeicoes / n_sim
 
 
-def analise_de_poder():
+def analise_de_poder(idiomas=("pt", "en")):
     print("\n" + "=" * 70)
     print("PODER DO TESTE (simulação Monte Carlo, 2000 repetições)")
     print("=" * 70)
@@ -250,32 +296,42 @@ def analise_de_poder():
     tamanhos = [10, 20, 30, 50, 80, 120, 200]
     efeitos = [-3.0, -5.0, -8.0]
 
-    plt.figure(figsize=(8, 5))
+    resultados = {}
     for ef in efeitos:
         poderes = [poder_do_teste(n, ef) for n in tamanhos]
-        plt.plot(tamanhos, poderes, marker="o", label=f"Efeito = {ef:.0f} mmHg")
+        resultados[ef] = poderes
         print(f"Efeito {ef:>4.0f} mmHg -> " +
               " | ".join(f"n={n}: {p:.2f}" for n, p in zip(tamanhos, poderes)))
 
-    plt.axhline(0.8, color="gray", ls="--", label="Poder desejado (80%)")
-    plt.title("Poder do teste x tamanho da amostra por grupo (dp = 15)")
-    plt.xlabel("Pacientes por grupo")
-    plt.ylabel("Poder (prob. de detectar o efeito)")
-    plt.legend()
-    plt.grid(alpha=0.3)
-    plt.tight_layout()
-    plt.savefig(PASTA_SAIDA / "grafico_3_poder_do_teste.png", dpi=150)
-    plt.close()
+    for idioma in idiomas:
+        textos = TEXTOS[idioma]
+        pasta = PASTA_SAIDA / idioma
+        pasta.mkdir(parents=True, exist_ok=True)
+
+        plt.figure(figsize=(8, 5))
+        for ef, poderes in resultados.items():
+            plt.plot(tamanhos, poderes, marker="o", label=textos["efeito"].format(ef=ef))
+
+        plt.axhline(0.8, color="gray", ls="--", label=textos["poder_desejado"])
+        plt.title(textos["titulo_poder"])
+        plt.xlabel(textos["tamanho_amostra"])
+        plt.ylabel(textos["poder"])
+        plt.legend()
+        plt.grid(alpha=0.3)
+        plt.tight_layout()
+        plt.savefig(pasta / "grafico_3_poder_do_teste.png", dpi=150)
+        plt.close()
 
 
 # ---------------------------------------------------------------------------
 # 6) EXECUÇÃO (linha de comando)
 # ---------------------------------------------------------------------------
-def gerar_graficos():
+def gerar_graficos(idiomas=("pt", "en")):
     """Cenário base (gráficos 1 e 2) + análise de poder (gráfico 3)."""
-    cenario_base()
-    analise_de_poder()
-    print(f"\nGráficos salvos em: {PASTA_SAIDA.resolve()}")
+    cenario_base(idiomas)
+    analise_de_poder(idiomas)
+    for idioma in idiomas:
+        print(f"\nGráficos ({idioma}) salvos em: {(PASTA_SAIDA / idioma).resolve()}")
 
 
 def gerar_csv():
@@ -297,13 +353,18 @@ def main():
         "--saida", default="resultados",
         help="pasta onde os arquivos são salvos (padrão: resultados)",
     )
+    parser.add_argument(
+        "--lang", choices=["pt", "en", "both"], default="both",
+        help="idioma dos gráficos: pt, en ou both (padrão: ambos)",
+    )
     args = parser.parse_args()
 
     PASTA_SAIDA = Path(args.saida)
     PASTA_SAIDA.mkdir(parents=True, exist_ok=True)
 
     if args.comando in ("graficos", "tudo"):
-        gerar_graficos()
+        idiomas = ("pt", "en") if args.lang == "both" else (args.lang,)
+        gerar_graficos(idiomas)
     if args.comando in ("csv", "tudo"):
         gerar_csv()
 
