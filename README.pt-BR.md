@@ -101,12 +101,12 @@ python welch-t-test.py csv
 
 Sem argumentos, o script gera tudo. Os arquivos vão para `resultados/` por padrão; use `--saida <pasta>` para mudar.
 
-Por padrão, os gráficos são gerados nos dois idiomas, em `resultados/pt/` e `resultados/en/`. Para gerar apenas um idioma, use `python welch-t-test.py graficos --lang pt` ou `--lang en`. O CSV permanece no local e idioma originais.
+Por padrão, os gráficos e a tabela de cenários são gerados nos dois idiomas, em `resultados/pt/` e `resultados/en/`. Para gerar apenas um idioma, adicione `--lang pt` ou `--lang en` (por exemplo, `python welch-t-test.py csv --lang pt`).
 
 | Comando | Saída |
 |---|---|
 | `graficos` | Três gráficos PNG por idioma, em `resultados/pt/` e `resultados/en/` |
-| `csv` | `tabela_cenarios.csv` |
+| `csv` | `resultados/pt/tabela_cenarios.csv` e `resultados/en/scenario_table.csv` |
 
 As sementes aleatórias são fixas, então os resultados são reproduzíveis e cada comando gera os mesmos números rodando sozinho ou junto com o outro. Mude `SEMENTE` no script para ver outras amostras.
 
@@ -116,7 +116,7 @@ As sementes aleatórias são fixas, então os resultados são reproduzíveis e c
 welch-t-test-power-analysis/
 ├── welch-t-test.py                         # implementação do teste, simulações e CLI
 ├── requirements.txt
-├── resultados/                             # gráficos e CSV gerados
+├── resultados/                             # gráficos e CSV, uma pasta por idioma (pt/, en/)
 ├── README.md
 └── README.pt-BR.md
 ```

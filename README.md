@@ -101,12 +101,12 @@ python welch-t-test.py csv
 
 Running without arguments generates everything. Files are saved to `resultados/` by default; use `--saida <folder>` to change it.
 
-Charts are generated in both languages by default, in `resultados/en/` and `resultados/pt/`. To generate just one version, use `python welch-t-test.py graficos --lang en` or `--lang pt`. The CSV remains in its original location and language.
+Charts and the scenario table are generated in both languages by default, in `resultados/en/` and `resultados/pt/`. To generate just one language, add `--lang en` or `--lang pt` (for example, `python welch-t-test.py csv --lang en`).
 
 | Command | Output |
 |---|---|
 | `graficos` | Three PNG charts per language, in `resultados/en/` and `resultados/pt/` |
-| `csv` | `tabela_cenarios.csv` |
+| `csv` | `resultados/en/scenario_table.csv` and `resultados/pt/tabela_cenarios.csv` |
 
 Random seeds are fixed, so results are reproducible and each command produces the same numbers whether it runs alone or together with the other. Change `SEMENTE` in the script to see other samples.
 
@@ -116,7 +116,7 @@ Random seeds are fixed, so results are reproducible and each command produces th
 welch-t-test-power-analysis/
 ├── welch-t-test.py                         # test implementation, simulations and CLI
 ├── requirements.txt
-├── resultados/                             # generated charts and CSV
+├── resultados/                             # charts and CSV, one folder per language (en/, pt/)
 ├── README.md
 └── README.pt-BR.md
 ```

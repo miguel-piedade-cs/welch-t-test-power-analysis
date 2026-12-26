@@ -76,6 +76,38 @@ TEXTOS = {
     },
 }
 
+# Textos da tabela de cenários (CSV) em cada idioma
+ARQUIVO_CSV = {"pt": "tabela_cenarios.csv", "en": "scenario_table.csv"}
+
+TEXTOS_CSV = {
+    "pt": {
+        "colunas": ["Cenário", "n/grupo", "Efeito real", "DP", "Dif. observada",
+                    "t", "p-valor", "d Cohen", "Decisão"],
+        "cenarios": [
+            "A) Efeito moderado, amostra média",
+            "B) Efeito moderado, amostra pequena",
+            "C) Sem efeito real (H0 verdadeira)",
+            "D) Efeito pequeno, amostra grande",
+            "E) Efeito moderado, dados muito dispersos",
+        ],
+        "rejeita": "Rejeita H0",
+        "nao_rejeita": "Não rejeita H0",
+    },
+    "en": {
+        "colunas": ["Scenario", "n/group", "True effect", "SD", "Observed diff.",
+                    "t", "p-value", "Cohen's d", "Decision"],
+        "cenarios": [
+            "A) Moderate effect, medium sample",
+            "B) Moderate effect, small sample",
+            "C) No real effect (H0 true)",
+            "D) Small effect, large sample",
+            "E) Moderate effect, noisy data",
+        ],
+        "rejeita": "Reject H0",
+        "nao_rejeita": "Fail to reject H0",
+    },
+}
+
 
 # ---------------------------------------------------------------------------
 # 1) GERAÇÃO DOS DADOS SINTÉTICOS
@@ -229,37 +261,46 @@ def plotar_cenario_base(med, plac, r, idioma):
 # ---------------------------------------------------------------------------
 # 4) SIMULAÇÃO DE DIFERENTES CENÁRIOS
 # ---------------------------------------------------------------------------
-def simular_cenarios():
+def simular_cenarios(idiomas=("pt", "en")):
     print("\n" + "=" * 70)
     print("SIMULAÇÃO DE DIFERENTES CENÁRIOS")
     print("=" * 70)
 
     cenarios = [
-        # (nome, n por grupo, efeito real, desvio padrão)
-        ("A) Efeito moderado, amostra média", 50, -8.0, 15.0),
-        ("B) Efeito moderado, amostra pequena", 10, -8.0, 15.0),
-        ("C) Sem efeito real (H0 verdadeira)", 50, 0.0, 15.0),
-        ("D) Efeito pequeno, amostra grande", 300, -3.0, 15.0),
-        ("E) Efeito moderado, dados muito dispersos", 50, -8.0, 30.0),
+        # (n por grupo, efeito real, desvio padrão) - nomes em TEXTOS_CSV
+        (50, -8.0, 15.0),
+        (10, -8.0, 15.0),
+        (50, 0.0, 15.0),
+        (300, -3.0, 15.0),
+        (50, -8.0, 30.0),
     ]
 
-    linhas = []
-    for i, (nome, n, efeito, dp) in enumerate(cenarios):
+    resultados = []
+    for i, (n, efeito, dp) in enumerate(cenarios):
         rng_c = np.random.default_rng(SEMENTE + i)
         med, plac = gerar_dados(n, n, efeito=efeito, desvio=dp, rng=rng_c)
-        r = teste_welch_manual(med, plac)
-        linhas.append({
-            "Cenário": nome, "n/grupo": n, "Efeito real": efeito, "DP": dp,
-            "Dif. observada": round(r["dif"], 2), "t": round(r["t"], 2),
-            "p-valor": round(r["p"], 4), "d Cohen": round(r["d_cohen"], 2),
-            "Decisão": "Rejeita H0" if r["rejeita_h0"] else "Não rejeita H0",
-        })
+        resultados.append((n, efeito, dp, teste_welch_manual(med, plac)))
 
-    tabela = pd.DataFrame(linhas)
     pd.set_option("display.width", 200)
     pd.set_option("display.max_columns", None)
-    print(tabela.to_string(index=False))
-    tabela.to_csv(PASTA_SAIDA / "tabela_cenarios.csv", index=False)
+
+    for idioma in idiomas:
+        textos = TEXTOS_CSV[idioma]
+        linhas = []
+        for nome, (n, efeito, dp, r) in zip(textos["cenarios"], resultados):
+            valores = [
+                nome, n, efeito, dp, round(r["dif"], 2), round(r["t"], 2),
+                round(r["p"], 4), round(r["d_cohen"], 2),
+                textos["rejeita"] if r["rejeita_h0"] else textos["nao_rejeita"],
+            ]
+            linhas.append(dict(zip(textos["colunas"], valores)))
+
+        tabela = pd.DataFrame(linhas)
+        pasta = PASTA_SAIDA / idioma
+        pasta.mkdir(parents=True, exist_ok=True)
+        tabela.to_csv(pasta / ARQUIVO_CSV[idioma], index=False)
+        if idioma == idiomas[0]:
+            print(tabela.to_string(index=False))
 
     print("\nObservações para a análise:")
     print("- B: com amostra pequena, o mesmo efeito pode não ser detectado.")
@@ -334,10 +375,12 @@ def gerar_graficos(idiomas=("pt", "en")):
         print(f"\nGráficos ({idioma}) salvos em: {(PASTA_SAIDA / idioma).resolve()}")
 
 
-def gerar_csv():
-    """Simulação dos cenários A-E -> tabela_cenarios.csv."""
-    simular_cenarios()
-    print(f"\nTabela salva em: {(PASTA_SAIDA / 'tabela_cenarios.csv').resolve()}")
+def gerar_csv(idiomas=("pt", "en")):
+    """Simulação dos cenários A-E -> tabela de cenários (.csv) em cada idioma."""
+    simular_cenarios(idiomas)
+    for idioma in idiomas:
+        caminho = PASTA_SAIDA / idioma / ARQUIVO_CSV[idioma]
+        print(f"\nTabela ({idioma}) salva em: {caminho.resolve()}")
 
 
 def main():
@@ -355,18 +398,18 @@ def main():
     )
     parser.add_argument(
         "--lang", choices=["pt", "en", "both"], default="both",
-        help="idioma dos gráficos: pt, en ou both (padrão: ambos)",
+        help="idioma dos gráficos e da tabela: pt, en ou both (padrão: ambos)",
     )
     args = parser.parse_args()
 
     PASTA_SAIDA = Path(args.saida)
     PASTA_SAIDA.mkdir(parents=True, exist_ok=True)
 
+    idiomas = ("pt", "en") if args.lang == "both" else (args.lang,)
     if args.comando in ("graficos", "tudo"):
-        idiomas = ("pt", "en") if args.lang == "both" else (args.lang,)
         gerar_graficos(idiomas)
     if args.comando in ("csv", "tudo"):
-        gerar_csv()
+        gerar_csv(idiomas)
 
 
 if __name__ == "__main__":
